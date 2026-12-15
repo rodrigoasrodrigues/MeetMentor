@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5faf7">
+  <title>MeetMentor — evolua a cada conversa</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173c32;
+      --muted: #77877f;
+      --green: #2f7958;
+      --green-dark: #1d5b41;
+      --mint: #e5f3e9;
+      --mint-soft: #f3f8f4;
+      --line: #e8eee9;
+      --paper: #fff;
+      --canvas: #f7faf7;
+      --gold: #d9973e;
+      --shadow: 0 14px 40px rgba(32, 75, 54, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+    .row { display: flex; flex-wrap: wrap; margin-inline: -12px; }
+    .col { flex: 1 0 0%; min-width: 0; padding-inline: 12px; }
+    .col-4 { flex: 0 0 33.333%; max-width: 33.333%; padding-inline: 12px; }
+    .col-6 { flex: 0 0 50%; max-width: 50%; padding-inline: 12px; }
+    .col-8 { flex: 0 0 66.667%; max-width: 66.667%; padding-inline: 12px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; transition: .18s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { color: white; background: var(--green); box-shadow: 0 7px 16px rgba(47, 121, 88, .18); }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-light { color: var(--ink); background: white; border: 1px solid var(--line); }
+    .btn-quiet { color: var(--green); background: var(--mint-soft); }
+    .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
+    .logo-mark { display: grid; width: 38px; height: 38px; place-items: center; color: white; background: var(--green-dark); border-radius: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -.04em; }
+    .brand span:last-child { color: var(--green-dark); }
+
+    /* Product landing */
+    #landing { min-height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 75% 35%, #e8f4e9 0, transparent 38%), #fbfdfb; }
+    .landing-nav { height: 82px; display: flex; align-items: center; justify-content: space-between; }
+    .landing-nav .nav-links { display: flex; align-items: center; gap: 30px; color: #64746b; font-size: 13px; font-weight: 600; }
+    .hero { display: grid; grid-template-columns: 1.03fr .97fr; gap: 42px; align-items: center; padding: 72px 0 74px; }
+    .hero h1 { max-width: 620px; margin: 17px 0; font-size: clamp(42px, 5vw, 66px); line-height: 1.05; letter-spacing: -.06em; }
+    .hero h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { max-width: 510px; margin: 0 0 27px; color: #6d7f75; font-size: 17px; line-height: 1.75; }
+    .hero-actions { display: flex; align-items: center; gap: 20px; }
+    .text-link { color: var(--green); font-weight: 700; }
+    .hero-note { display: flex; gap: 8px; align-items: center; margin-top: 21px; color: var(--muted); font-size: 12px; }
+    .hero-visual { position: relative; min-height: 410px; display: grid; place-items: center; }
+    .visual-orbit { position: absolute; width: 350px; height: 350px; border: 1px solid #dcece0; border-radius: 50%; }
+    .visual-orbit:before, .visual-orbit:after { content: ""; position: absolute; inset: 30px; border: 1px solid #e6f0e8; border-radius: inherit; }
+    .visual-orbit:after { inset: -25px; border-style: dashed; opacity: .7; }
+    .visual-card { position: relative; z-index: 1; width: min(375px, 92%); padding: 24px; border: 1px solid #edf2ee; border-radius: 20px; background: rgba(255,255,255,.94); box-shadow: 0 24px 70px rgba(37, 83, 58, .13); }
+    .visual-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; color: var(--green-dark); background: #e7f2e9; font-weight: 800; }
+    .mini-bars { display: grid; gap: 12px; margin-top: 17px; }
+    .mini-row { display: grid; grid-template-columns: 1fr 100px 28px; gap: 10px; align-items: center; color: #718177; font-size: 11px; }
+    .bar { overflow: hidden; height: 6px; border-radius: 8px; background: #edf2ee; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: #6dab80; }
+    .floating-note { position: absolute; z-index: 2; right: 0; bottom: 40px; display: flex; align-items: center; gap: 10px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: var(--shadow); }
+    .floating-note b { display: block; font-size: 12px; }
+    .floating-note small { color: var(--muted); }
+    .landing-strip { padding: 20px 0 29px; border-top: 1px solid #edf2ee; color: #718177; text-align: center; font-size: 12px; }
+    .landing-strip strong { color: var(--ink); }
+    .landing-section { padding: 62px 0; text-align: center; }
+    .landing-section h2 { margin: 8px 0; font-size: 32px; letter-spacing: -.04em; }
+    .landing-section > p { max-width: 580px; margin: 0 auto 30px; color: var(--muted); }
+    .benefit-card { height: 100%; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: white; text-align: left; }
+    .benefit-card .benefit-icon { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: 15px; border-radius: 12px; color: var(--green); background: var(--mint-soft); }
+    .benefit-card h3 { margin: 0 0 7px; font-size: 15px; }
+    .benefit-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .landing-section .plans-grid .col-4 { flex: 0 0 25%; max-width: 25%; }
+
+    /* Prototype workspace */
+    #app { min-height: 100vh; display: none; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; width: 246px; height: 100vh; flex: none; display: flex; flex-direction: column; padding: 24px 16px 18px; border-right: 1px solid var(--line); background: white; }
+    .sidebar .brand { margin: 0 9px 35px; }
+    .side-label { margin: 0 10px 9px; color: #9aa79f; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .side-nav { display: grid; gap: 4px; }
+    .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 9px; color: #75847b; background: transparent; text-align: left; font-weight: 600; }
+    .nav-item:hover, .nav-item.active { color: var(--green-dark); background: var(--mint-soft); }
+    .nav-item.active { font-weight: 800; }
+    .sidebar-spacer { flex: 1; }
+    .plan-mini { padding: 14px; border: 1px solid #e5eee7; border-radius: 13px; background: #f8fbf8; }
+    .plan-mini-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; font-weight: 800; }
+    .plan-mini .bar { height: 5px; }
+    .plan-mini .bar i { background: var(--green); }
+    .plan-resource { display: block; margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .main { min-width: 0; flex: 1; }
+    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 34px; border-bottom: 1px solid var(--line); background: white; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .profile-switch { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: white; font-weight: 700; }
+    .top-quota { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 9px; color: var(--green-dark); background: #f8fbf8; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: left; white-space: nowrap; }
+    .top-quota small { display: block; color: var(--muted); font-size: 9px; font-weight: 500; }
+    .profile-dot { width: 9px; height: 9px; border-radius: 50%; background: #e5a749; }
+    .page { display: none; max-width: 1190px; margin: auto; padding: 31px 34px 60px; }
+    .page.active { display: block; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .page-heading h1 { margin: 3px 0 5px; font-size: 25px; letter-spacing: -.04em; }
+    .page-heading p { margin: 0; color: var(--muted); }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 3px 12px rgba(31, 69, 49, .025); }
+    .card-pad { padding: 20px; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .section-title h2 { margin: 0; font-size: 15px; }
+    .section-title p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .stats { margin-bottom: 20px; }
+    .stat-card { min-height: 117px; padding: 18px; }
+    .stat-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-value { margin-top: 10px; font-size: 25px; font-weight: 800; letter-spacing: -.04em; }
+    .stat-foot { color: var(--muted); font-size: 11px; }
+    .stat-icon { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; color: var(--green); background: var(--mint-soft); }
+    .grid-stat { display: flex; align-items: flex-start; justify-content: space-between; }
+    .welcome-card { position: relative; overflow: hidden; margin-bottom: 20px; padding: 23px 26px; background: linear-gradient(110deg, #edf7ee, #f8fbf7); }
+    .welcome-card:after { content: "✦"; position: absolute; right: 35px; top: 3px; color: rgba(68, 139, 88, .1); font-size: 120px; }
+    .welcome-card h2 { margin: 0 0 5px; font-size: 19px; }
+    .welcome-card p { max-width: 650px; margin: 0; color: #687b6e; }
+    .welcome-card .btn { position: relative; z-index: 1; margin-top: 16px; }
+    .notice { display: flex; gap: 13px; align-items: flex-start; margin: 20px 0; padding: 15px 17px; border: 1px solid #dfece2; border-radius: 12px; background: #f5faf5; }
+    .notice-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 10px; color: var(--green); background: #e6f2e8; }
+    .notice strong { display: block; margin: 0 0 2px; font-size: 13px; }
+    .notice p { margin: 0; color: var(--muted); font-size: 12px; }
+    .upload-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px; border: 1px dashed #b6d2bd; border-radius: 12px; background: #fbfdfb; }
+    .upload-copy { display: flex; align-items: center; gap: 12px; }
+    .upload-icon { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 11px; color: var(--green); background: var(--mint); }
+    .upload-copy strong { display: block; font-size: 13px; }
+    .upload-copy small { color: var(--muted); }
+    .criteria-list { display: grid; gap: 11px; }
+    .criterion { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
+    .criterion-main { display: flex; gap: 10px; align-items: center; }
+    .check { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 7px; color: var(--green); background: var(--mint-soft); }
+    .criterion strong { display: block; font-size: 12px; }
+    .criterion small { color: var(--muted); font-size: 11px; }
+    .pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 20px; color: var(--green); background: var(--mint-soft); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .recording-list { display: grid; }
+    .recording-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eff3f0; }
+    .recording-row:last-child { border-bottom: 0; }
+    .recording-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 11px; color: var(--green); background: var(--mint-soft); }
+    .recording-meta { min-width: 0; flex: 1; }
+    .recording-meta strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .recording-meta small { color: var(--muted); font-size: 11px; }
+    .score { text-align: right; }
+    .score strong { display: block; color: var(--green-dark); font-size: 14px; }
+    .score small { color: var(--muted); font-size: 10px; }
+    .recording-row button { padding: 7px 10px; border: 0; border-radius: 8px; color: var(--green); background: var(--mint-soft); font-size: 11px; font-weight: 700; }
+    .profile-grid { margin-top: 14px; }
+    .profile-card { height: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: white; cursor: pointer; transition: .18s; }
+    .profile-card:hover { border-color: #b6d4bd; transform: translateY(-2px); }
+    .profile-card.selected { border: 2px solid #68a77a; padding: 17px; background: #f8fcf8; }
+    .profile-card h3 { margin: 8px 0 5px; font-size: 15px; }
+    .profile-card p { min-height: 54px; margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .profile-letter { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; color: var(--green-dark); background: var(--mint); font-weight: 800; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .tag { padding: 4px 7px; border-radius: 6px; color: #677a6d; background: #f1f5f2; font-size: 10px; }
+    .expectation-box { margin-top: 17px; padding: 16px 18px; border: 1px solid #e4eee6; border-radius: 12px; background: #f8fbf8; }
+    .expectation-box h3 { margin: 0 0 5px; font-size: 13px; }
+    .expectation-box p { margin: 0; color: var(--muted); }
+    .criteria-editor { display: flex; gap: 9px; margin-top: 16px; }
+    .criteria-editor input { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; outline-color: #8abd96; }
+    .plans-grid { margin-top: 18px; }
+    .plan-card { position: relative; height: 100%; padding: 21px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .plan-card.recommended { border: 2px solid #70ad7e; padding: 20px; box-shadow: 0 10px 28px rgba(50, 116, 72, .09); }
+    .recommended-label { position: absolute; top: -11px; right: 16px; padding: 4px 9px; border-radius: 20px; color: white; background: var(--green); font-size: 9px; font-weight: 800; text-transform: uppercase; }
+    .plan-card h3 { margin: 0; font-size: 16px; }
+    .plan-price { margin: 13px 0 2px; font-size: 27px; font-weight: 800; letter-spacing: -.05em; }
+    .plan-price small { color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .plan-sessions { margin-bottom: 15px; color: var(--green); font-size: 12px; font-weight: 700; }
+    .plan-features { min-height: 170px; padding: 0; margin: 0; list-style: none; }
+    .plan-features li { display: flex; gap: 7px; margin: 9px 0; color: #6a7b71; font-size: 11px; }
+    .plan-features li:before { content: "✓"; color: var(--green); font-weight: 900; }
+    .plan-card .btn { width: 100%; margin-top: 10px; font-size: 12px; }
+    .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
+    .detail-score { display: flex; align-items: center; gap: 15px; }
+    .score-circle { display: grid; width: 62px; height: 62px; flex: none; place-items: center; border: 5px solid #dbeedf; border-right-color: var(--green); border-radius: 50%; color: var(--green-dark); font-size: 18px; font-weight: 800; }
+    .metric { display: grid; grid-template-columns: 115px 1fr 29px; gap: 10px; align-items: center; margin: 15px 0; color: #65766b; font-size: 11px; }
+    .metric b { color: var(--ink); text-align: right; }
+    .transcript-line { display: flex; gap: 11px; padding: 12px 0; border-bottom: 1px solid #eff3f0; }
+    .transcript-line:last-child { border: 0; }
+    .timestamp { color: var(--green); font-size: 10px; font-weight: 800; }
+    .transcript-line p { margin: 0; color: #66776c; font-size: 12px; }
+    .feedback-item { padding: 12px 0; border-bottom: 1px solid #eff3f0; }
+    .feedback-item:last-child { border: 0; }
+    .feedback-item strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .feedback-item p { margin: 0; color: var(--muted); font-size: 11px; }
+    .mobile-menu { display: none; }
+    .toast { position: fixed; z-index: 20; right: 24px; bottom: 24px; max-width: 340px; padding: 13px 17px; border-radius: 11px; color: white; background: #244f3b; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(10px); transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+    .empty-note { padding: 24px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 900px) {
+      .hero { gap: 15px; }
+      .sidebar { width: 210px; }
+      .topbar { padding-inline: 22px; }
+      .page { padding-inline: 22px; }
+      .page .row > .col-8, .page .row > .col-4 { flex: 0 0 100%; max-width: 100%; }
+      .col-4 { flex-basis: 50%; max-width: 50%; margin-bottom: 14px; }
+      .plans-grid .col-4 { flex-basis: 50%; max-width: 50%; }
+      .landing-section .plans-grid .col-4 { flex-basis: 50%; max-width: 50%; }
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(100% - 32px, 560px); }
+      .landing-nav { height: 70px; }
+      .landing-nav .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 44px 0 35px; }
+      .hero h1 { font-size: 46px; }
+      .hero-copy { font-size: 15px; }
+      .hero-visual { min-height: 335px; }
+      .visual-orbit { width: 270px; height: 270px; }
+      .floating-note { right: 0; bottom: 8px; }
+      .landing-section { padding: 44px 0; }
+      .landing-section .col-4 { flex-basis: 100%; max-width: 100%; margin-bottom: 12px; }
+      .app-shell { display: block; }
+      .sidebar { position: fixed; z-index: 12; top: auto; bottom: 0; width: 100%; height: auto; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); }
+      .sidebar .brand, .sidebar .side-label, .sidebar .sidebar-spacer, .sidebar .plan-mini { display: none; }
+      .side-nav { grid-template-columns: repeat(5, 1fr); gap: 2px; }
+      .nav-item { justify-content: center; flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 9px; }
+      .nav-item .icon { width: 19px; height: 19px; }
+      .topbar { height: 62px; padding-inline: 16px; }
+      .breadcrumb { display: none; }
+      .top-actions { width: 100%; justify-content: space-between; }
+      .topbar .brand { font-size: 15px; }
+      .topbar .logo-mark { width: 31px; height: 31px; border-radius: 10px; }
+      .topbar .brand { display: none; }
+      .top-quota { padding: 6px 7px; font-size: 10px; }
+      .profile-switch { padding: 7px 8px; font-size: 11px; }
+      .page { padding: 23px 16px 105px; }
+      .page-heading { align-items: flex-start; }
+      .page-heading h1 { font-size: 22px; }
+      .page-heading .btn { padding: 9px 11px; font-size: 11px; }
+      .stats .col-4 { flex-basis: 100%; max-width: 100%; margin-bottom: 9px; }
+      .stat-card { min-height: 94px; padding: 14px 16px; }
+      .stat-value { margin-top: 4px; font-size: 21px; }
+      .welcome-card { padding: 19px; }
+      .welcome-card:after { right: 8px; font-size: 80px; }
+      .welcome-card p { font-size: 12px; }
+      .upload-box { align-items: flex-start; flex-direction: column; }
+      .upload-box .btn { width: 100%; }
+      .row { margin-inline: -7px; }
+      .col, .col-4, .col-6, .col-8 { padding-inline: 7px; }
+      .profile-grid .col-6 { flex-basis: 100%; max-width: 100%; margin-bottom: 10px; }
+      .profile-card p { min-height: auto; }
+      .plans-grid .col-4 { flex-basis: 100%; max-width: 100%; margin-bottom: 14px; }
+      .landing-section .plans-grid .col-4 { flex-basis: 100%; max-width: 100%; }
+      .plan-features { min-height: auto; }
+      .criteria-editor { flex-direction: column; }
+      .recording-row { gap: 9px; }
+      .recording-icon { width: 34px; height: 34px; }
+      .recording-row button { padding: 7px; }
+      .toast { right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); max-width: calc(100% - 24px); }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8L12 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" fill="currentColor"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18m-14 5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 6 10 6-10 6V6Z" fill="currentColor"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 3v-6a7.5 7.5 0 1 1 17-4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <section id="landing">
+    <div class="container">
+      <header class="landing-nav">
+        <a class="brand" href="#" aria-label="MeetMentor início">
+          <span class="logo-mark"><svg class="icon"><use href="#i-spark"/></svg></span><span>meet<span>mentor</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a><a href="#beneficios">Benefícios</a><a href="#planos-publicos">Planos</a>
+        </nav>
+        <button class="btn btn-primary" onclick="openDemo()">Ver demonstração <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </header>
+      <main>
+        <div class="hero">
+          <div>
+            <div class="eyebrow">Seu próximo passo começa na conversa</div>
+            <h1>Reuniões melhores.<br><em>Carreiras que evoluem.</em></h1>
+            <p class="hero-copy">O MeetMentor transforma suas reuniões em oportunidades de crescimento. Receba feedback acolhedor e prático para desenvolver sua comunicação e liderança.</p>
+            <div class="hero-actions"><button class="btn btn-primary" onclick="openDemo()">Ver demonstração <svg class="icon"><use href="#i-arrow"/></svg></button><a class="text-link" href="#como-funciona">Conheça a ideia ↓</a></div>
+            <div class="hero-note"><svg class="icon" style="color:var(--green)"><use href="#i-check"/></svg> Uma experiência de coaching pensada para o seu jeito de trabalhar</div>
+          </div>
+          <div class="hero-visual" aria-label="Prévia do feedback do MeetMentor">
+            <div class="visual-orbit"></div>
+            <div class="visual-card">
+              <div class="visual-card-top"><div><div class="eyebrow">Seu resumo de evolução</div><strong>Reunião de alinhamento</strong></div><div class="avatar">M</div></div>
+              <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#f5faf5">
+                <div class="score-circle" style="width:54px;height:54px;font-size:15px">82</div><div><strong style="font-size:13px">Uma conversa produtiva</strong><div class="muted small">Você está avançando nas suas metas</div></div>
+              </div>
+              <div class="mini-bars">
+                <div class="mini-row"><span>Clareza</span><span class="bar"><i style="width:85%"></i></span><b>85</b></div>
+                <div class="mini-row"><span>Escuta ativa</span><span class="bar"><i style="width:72%"></i></span><b>72</b></div>
+                <div class="mini-row"><span>Posicionamento</span><span class="bar"><i style="width:78%"></i></span><b>78</b></div>
+              </div>
+            </div>
+            <div class="floating-note"><span class="avatar" style="width:32px;height:32px">✦</span><span><b>Um passo de cada vez</b><small>Feedback feito para você</small></span></div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="landing-strip"><div class="container"><strong>Mais autoconhecimento.</strong> Conversas mais conscientes. Desenvolvimento contínuo.</div></div>
+    <section class="landing-section container" id="como-funciona">
+      <div class="eyebrow">Crescer também se aprende</div><h2>Transforme conversas em evolução</h2>
+      <p>Uma visão clara do seu desenvolvimento começa com pequenas observações feitas no momento certo.</p>
+      <div class="row" id="beneficios">
+        <div class="col-4"><article class="benefit-card"><span class="benefit-icon"><svg class="icon"><use href="#i-mic"/></svg></span><h3>Reflita sobre suas reuniões</h3><p>Adicione uma gravação e revisite os momentos importantes da conversa.</p></article></div>
+        <div class="col-4"><article class="benefit-card"><span class="benefit-icon"><svg class="icon"><use href="#i-chart"/></svg></span><h3>Entenda seu estilo</h3><p>Veja como suas habilidades aparecem nas reuniões, de acordo com o seu perfil.</p></article></div>
+        <div class="col-4"><article class="benefit-card"><span class="benefit-icon"><svg class="icon"><use href="#i-spark"/></svg></span><h3>Escolha o que desenvolver</h3><p>Receba sugestões e acompanhe uma jornada profissional que é sua.</p></article></div>
+      </div>
+    </section>
+    <section class="landing-section" id="planos-publicos" style="background:#f1f7f2">
+      <div class="container"><div class="eyebrow">Cresça no seu ritmo</div><h2>Um plano para cada momento</h2><p>Conheça os limites e recursos disponíveis em cada etapa da sua jornada.</p><div class="row plans-grid" id="landing-plans"></div><button class="btn btn-primary" onclick="openDemo()">Ver demonstração <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+    </section>
+    <footer style="padding:25px;text-align:center;color:var(--muted);font-size:11px">MeetMentor · Protótipo demonstrativo</footer>
+  </section>
+
+  <div id="app">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" onclick="showPage('dashboard');return false"><span class="logo-mark"><svg class="icon"><use href="#i-spark"/></svg></span><span>meet<span>mentor</span></span></a>
+        <div class="side-label">Workspace</div>
+        <nav class="side-nav" aria-label="Menu da demonstração">
+          <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')"><svg class="icon"><use href="#i-home"/></svg>Visão geral</button>
+          <button class="nav-item" data-page="recordings" onclick="showPage('recordings')"><svg class="icon"><use href="#i-mic"/></svg>Gravações</button>
+          <button class="nav-item" data-page="profile" onclick="showPage('profile')"><svg class="icon"><use href="#i-user"/></svg>Meu perfil</button>
+          <button class="nav-item" data-page="plans" onclick="showPage('plans')"><svg class="icon"><use href="#i-card"/></svg>Planos</button>
+          <button class="nav-item" onclick="showLanding()"><svg class="icon"><use href="#i-spark"/></svg>Apresentação</button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="plan-mini">
+          <div class="plan-mini-head"><span>Plano <span id="side-plan-name">Starter</span></span><button onclick="showPage('plans')" class="text-link" style="border:0;background:none;font-size:10px">Upgrade</button></div>
+          <div class="bar"><i id="side-quota-bar" style="width:50%"></i></div>
+          <div id="side-quota-text" class="muted small" style="margin-top:7px">2 de 4 sessões usadas</div>
+          <small id="side-resource" class="plan-resource">Feedback básico de comunicação</small>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div class="breadcrumb">MeetMentor <span style="padding:0 6px">/</span><span id="breadcrumb-current">Visão geral</span></div>
+          <div class="top-actions">
+            <a class="brand" href="#" onclick="showPage('dashboard');return false"><span class="logo-mark"><svg class="icon"><use href="#i-spark"/></svg></span><span>meet<span>mentor</span></span></a>
+            <button class="top-quota" onclick="showPage('plans')" aria-label="Ver limite do plano e opções de upgrade"><svg class="icon" style="width:15px;height:15px"><use href="#i-mic"/></svg><span><span id="top-quota-text">Starter · 2 / 4 sessões</span><small id="top-resource-text">Feedback básico de comunicação</small></span></button>
+            <button class="profile-switch" onclick="showPage('profile')"><span class="profile-dot" id="top-profile-dot"></span><span id="top-profile-name">Executor</span><span aria-hidden="true">⌄</span></button>
+          </div>
+        </header>
+
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading"><div><div class="eyebrow">Terça-feira, 15 de dezembro</div><h1>Olá, Marina 👋</h1><p>Um pequeno passo em cada conversa faz diferença.</p></div><button class="btn btn-primary" onclick="document.getElementById('recording-file').click()"><svg class="icon"><use href="#i-upload"/></svg> Nova gravação</button></div>
+          <div class="welcome-card card">
+            <div class="eyebrow">Sua jornada de desenvolvimento</div><h2>Seu perfil <span id="welcome-profile">Executor</span> traz força para transformar ideias em ação.</h2><p id="welcome-profile-copy">Nesta semana, experimente abrir suas reuniões compartilhando o objetivo e os próximos passos.</p><button class="btn btn-light" onclick="showPage('profile')">Explorar meu perfil <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="row stats">
+            <div class="col-4"><div class="card stat-card"><div class="grid-stat"><div><div class="stat-label">Sessões utilizadas</div><div class="stat-value"><span id="used-count">2</span><span class="muted" style="font-size:15px"> / <span id="limit-count">4</span></span></div><div class="stat-foot" id="quota-foot">Renovam em 15 dias</div></div><span class="stat-icon"><svg class="icon"><use href="#i-mic"/></svg></span></div></div></div>
+            <div class="col-4"><div class="card stat-card"><div class="grid-stat"><div><div class="stat-label">Média de evolução</div><div class="stat-value"><span id="evolution-average">79</span><span style="font-size:14px">/100</span></div><div class="stat-foot" id="evolution-count">2 reuniões analisadas</div></div><span class="stat-icon"><svg class="icon"><use href="#i-chart"/></svg></span></div></div></div>
+            <div class="col-4"><div class="card stat-card"><div class="grid-stat"><div><div class="stat-label">Foco atual</div><div class="stat-value" style="font-size:19px" id="focus-criterion">Comunicação objetiva</div><div class="stat-foot">Uma habilidade por vez</div></div><span class="stat-icon"><svg class="icon"><use href="#i-spark"/></svg></span></div></div></div>
+          </div>
+          <div class="row">
+            <div class="col-8">
+              <div class="card card-pad">
+                <div class="section-title"><div><h2>Gravações recentes</h2><p>Revisite seus aprendizados e acompanhe a evolução.</p></div><button class="text-link" onclick="showPage('recordings')" style="border:0;background:none;font-size:12px">Ver todas →</button></div>
+                <div id="recent-recordings" class="recording-list"></div>
+              </div>
+              <div class="notice">
+                <span class="notice-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+                <div><strong>Deixe o MeetMentor cuidar dos registros</strong><p>Instale o plugin do MeetMentor para Microsoft Teams e suas reuniões poderão ser gravadas automaticamente. Você mantém o controle e escolhe quando ativar.</p></div>
+              </div>
+              <div class="card card-pad">
+                <div class="section-title"><div><h2>Adicionar gravação</h2><p>Escolha um arquivo de áudio ou vídeo para esta demonstração.</p></div></div>
+                <div class="upload-box"><div class="upload-copy"><span class="upload-icon"><svg class="icon"><use href="#i-upload"/></svg></span><span><strong>Envie uma gravação de reunião</strong><small>MP3, WAV, MP4 ou M4A · até 500 MB</small></span></div><button class="btn btn-light" onclick="document.getElementById('recording-file').click()">Escolher arquivo</button></div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="card card-pad">
+                <div class="section-title"><div><h2>Habilidades em foco</h2><p>Critérios alinhados ao seu perfil.</p></div><button class="text-link" onclick="showPage('profile')" style="border:0;background:none;font-size:11px">Editar</button></div>
+                <div id="dashboard-criteria" class="criteria-list"></div>
+                <button class="btn btn-quiet" style="width:100%;margin-top:15px" onclick="showPage('profile')">+ Adicionar critério</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-recordings">
+          <div class="page-heading"><div><div class="eyebrow">Seu histórico</div><h1>Gravações</h1><p>Reveja conversas, transcrições e seus principais aprendizados.</p></div><button class="btn btn-primary" onclick="document.getElementById('recording-file').click()"><svg class="icon"><use href="#i-upload"/></svg> Nova gravação</button></div>
+          <div class="notice"><span class="notice-icon"><svg class="icon"><use href="#i-spark"/></svg></span><div><strong>Integração com Microsoft Teams</strong><p>Com o plugin do MeetMentor, você pode automatizar o registro de reuniões. A gravação acontece com sua autorização.</p></div></div>
+          <div class="card card-pad"><div class="section-title"><div><h2>Todas as gravações</h2><p id="recording-count-label">2 sessões neste mês</p></div><span class="pill" id="recording-plan-pill">Starter · 2/4 sessões</span></div><div class="recording-list" id="all-recordings"></div></div>
+        </section>
+
+        <section class="page" id="page-profile">
+          <div class="page-heading"><div><div class="eyebrow">Autoconhecimento</div><h1>Meu perfil e habilidades</h1><p>Escolha o estilo com que mais se identifica. Você pode mudar quando quiser.</p></div></div>
+          <div class="card card-pad">
+            <div class="section-title"><div><h2>Qual perfil combina com você?</h2><p>Uma referência para personalizar seus feedbacks — não um rótulo.</p></div></div>
+            <div class="row profile-grid" id="profile-cards"></div>
+            <div class="expectation-box"><h3>O que vamos observar no perfil <span id="expectation-profile-name">Executor</span></h3><p id="profile-expectation"></p></div>
+          </div>
+          <div class="card card-pad" style="margin-top:18px">
+            <div class="section-title"><div><h2>Meus critérios de desenvolvimento</h2><p>Escolha habilidades para observar e adicione critérios próprios.</p></div><span class="pill">Personalizado para <span id="criteria-profile-label" style="margin-left:3px">Executor</span></span></div>
+            <div id="profile-criteria" class="criteria-list"></div>
+            <form class="criteria-editor" id="criterion-form"><input id="criterion-input" type="text" maxlength="60" placeholder="Ex.: Fazer perguntas mais abertas" aria-label="Novo critério de desenvolvimento"><button class="btn btn-primary" type="submit">Adicionar</button></form>
+          </div>
+        </section>
+
+        <section class="page" id="page-plans">
+          <div class="page-heading"><div><div class="eyebrow">Seu espaço para evoluir</div><h1>Planos MeetMentor</h1><p>Encontre o apoio certo para o seu momento profissional.</p></div></div>
+          <div class="notice"><span class="notice-icon"><svg class="icon"><use href="#i-card"/></svg></span><div><strong>Seu plano atual é <span id="current-plan-notice">Starter</span></strong><p>Este protótipo permite simular a troca de plano. Nenhuma cobrança será realizada.</p></div></div>
+          <div class="row plans-grid" id="plan-cards"></div>
+          <p class="muted small" style="text-align:center;margin-top:18px">Os recursos e limites são exibidos para demonstração. Valores em reais por mês.</p>
+        </section>
+
+        <section class="page" id="page-detail">
+          <div class="page-heading"><div><button onclick="showPage('recordings')" class="text-link" style="border:0;background:none;padding:0 0 8px">← Voltar às gravações</button><h1 id="detail-title">Reunião semanal</h1><p id="detail-date">15 dez 2026 · 32 minutos</p></div><span class="pill">Feedback demonstrativo</span></div>
+          <div class="notice" id="pending-analysis" style="display:none"><span class="notice-icon"><svg class="icon"><use href="#i-clock"/></svg></span><div><strong>Gravação recebida; análise pendente</strong><p>O feedback e a transcrição ainda não estão disponíveis para este arquivo neste protótipo.</p></div></div>
+          <div class="detail-layout">
+            <div>
+              <div class="card card-pad" id="detail-analysis">
+                <div class="section-title"><div><h2>Seu resumo</h2><p>Uma leitura estruturada para apoiar sua reflexão.</p></div></div>
+                <div class="detail-score"><span class="score-circle" id="detail-score">82</span><span><strong id="detail-summary">Você conduziu uma conversa produtiva</strong><span class="muted small" id="detail-summary-note" style="display:block">Seu posicionamento trouxe foco e direcionamento ao grupo.</span></span></div>
+                <div id="detail-metrics" style="margin-top:18px"></div>
+              </div>
+              <div class="card card-pad" id="detail-transcript" style="margin-top:17px">
+                <div class="section-title"><div><h2><svg class="icon" style="color:var(--green)"><use href="#i-book"/></svg> Transcrição selecionada</h2><p>Trechos ilustrativos para a demonstração.</p></div><button class="btn btn-light" style="font-size:11px" onclick="document.getElementById('detail-transcript').scrollIntoView({behavior:'smooth'})">Ir para transcrição</button></div>
+                <div id="transcript-lines"></div>
+              </div>
+            </div>
+            <div>
+              <div class="card card-pad" id="detail-feedback">
+                <div class="section-title"><div><h2>Observações da reunião</h2><p>Feedback de exemplo, não uma análise real.</p></div></div>
+                <div id="detail-feedback-items"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <input class="hidden-input" id="recording-file" type="file" accept="audio/*,video/*" aria-label="Selecionar gravação">
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const profiles = {
+      Executor: {
+        letter: "E", color: "#df9a43",
+        description: "Direto, decidido e orientado a resultados. Gosta de desafios e de transformar planos em ação.",
+        areas: ["Liderança", "Empreendedorismo", "Operações"],
+        expectation: "Valorizamos objetividade, iniciativa e foco em resultados. Experimente equilibrar agilidade com espaço para ouvir outras perspectivas.",
+        welcome: "Nesta semana, experimente abrir suas reuniões compartilhando o objetivo e os próximos passos.",
+        criteria: ["Comunicação objetiva", "Tomada de decisão", "Posicionamento executivo", "Escuta ativa"],
+        scores: { "Comunicação objetiva": 86, "Tomada de decisão": 82, "Posicionamento executivo": 88, "Escuta ativa": 72 }
+      },
+      Comunicador: {
+        letter: "C", color: "#df7580",
+        description: "Expressivo, colaborativo e entusiasmado. Conecta pessoas e inspira ideias por meio da comunicação.",
+        areas: ["Comunicação", "Vendas", "Recursos Humanos"],
+        expectation: "Valorizamos conexão, entusiasmo e clareza na troca. Para ampliar seu impacto, organize as ideias e confirme os acordos ao final.",
+        welcome: "Use sua energia para conectar pessoas e reserve um momento para sintetizar as ideias e os combinados.",
+        criteria: ["Clareza na comunicação", "Escuta ativa", "Influência positiva", "Síntese de ideias"],
+        scores: { "Clareza na comunicação": 83, "Escuta ativa": 78, "Influência positiva": 82, "Síntese de ideias": 85 }
+      },
+      Planejador: {
+        letter: "P", color: "#54a78a",
+        description: "Constante, paciente e cooperativo. Valoriza relações de confiança, estabilidade e planejamento.",
+        areas: ["Educação", "Gestão de pessoas", "Atendimento"],
+        expectation: "Valorizamos consistência, colaboração e cuidado com o grupo. Pratique trazer sua opinião mesmo quando ainda estiver construindo a resposta.",
+        welcome: "Sua consistência fortalece o time. Nesta semana, experimente compartilhar sua opinião logo no início da conversa.",
+        criteria: ["Colaboração", "Segurança ao se posicionar", "Escuta ativa", "Gestão do tempo"],
+        scores: { "Colaboração": 80, "Segurança ao se posicionar": 84, "Escuta ativa": 76, "Gestão do tempo": 82 }
+      },
+      Analista: {
+        letter: "A", color: "#6595c9",
+        description: "Cuidadoso, analítico e atento à qualidade. Busca informações, precisão e decisões bem fundamentadas.",
+        areas: ["Pesquisa", "Finanças", "Tecnologia"],
+        expectation: "Valorizamos rigor, precisão e pensamento crítico. Para tornar suas contribuições ainda mais acessíveis, comece pela conclusão e depois contextualize.",
+        welcome: "Sua atenção aos detalhes é valiosa. Experimente apresentar primeiro a conclusão e depois os dados que a sustentam.",
+        criteria: ["Clareza e síntese", "Argumentação com dados", "Flexibilidade", "Posicionamento executivo"],
+        scores: { "Clareza e síntese": 88, "Argumentação com dados": 86, "Flexibilidade": 72, "Posicionamento executivo": 81 }
+      }
+    };
+    const plans = [
+      { name: "Starter", price: "29,90", sessions: 4, title: "Primeiro contato com o coaching de IA", resource: "Feedback básico de comunicação", features: ["Registro e processamento de reuniões", "Resumo dos principais acontecimentos", "Feedback básico de comunicação", "Identificação de oportunidades de melhoria"] },
+      { name: "Plus", price: "59,90", sessions: 10, title: "Desenvolvimento profissional contínuo", resource: "Feedback personalizado e histórico", features: ["Todos os recursos do Starter", "Feedback personalizado por reunião", "Identificação de padrões de comportamento", "Histórico de evolução", "Sugestões de desenvolvimento"] },
+      { name: "Pro", price: "99,90", sessions: 20, title: "Performance e evolução", resource: "Análises comparativas e plano de ação", features: ["Todos os recursos do Plus", "Análise comparativa entre reuniões", "Acompanhamento de competências comportamentais", "Recomendações de evolução", "Plano de ação personalizado"] },
+      { name: "Executive", price: "179,90", sessions: 40, title: "Career Coaching", resource: "Acompanhamento longitudinal avançado", features: ["Todos os recursos do Pro", "Acompanhamento longitudinal de competências", "Identificação de padrões de comunicação e liderança", "Metas de desenvolvimento profissional", "Feedback avançado e priorização de processamento"] }
+    ];
+    let activeProfile = "Executor";
+    let activePlan = "Starter";
+    let usedSessions = 2;
+    const customCriteria = Object.fromEntries(Object.keys(profiles).map(name => [name, []]));
+    const enabledCriteria = Object.fromEntries(Object.entries(profiles).map(([name, data]) => [name, new Set(data.criteria)]));
+    let recordings = [
+      {
+        title: "Alinhamento de projeto Q4", date: "Hoje, 10:30", duration: "32 min", score: 82,
+        summary: "Você conduziu uma conversa produtiva e alinhou próximos passos.",
+        summaryNote: "Seu início objetivo ajudou o grupo a manter o foco nas decisões.",
+        transcript: ["Quero começar alinhando o que precisamos decidir hoje e quais são os próximos passos.", "Faz sentido para todos? O que podemos ter deixado de considerar?", "Vou resumir os combinados e confirmar os responsáveis antes de encerrarmos."],
+        feedback: [["🧭 Posicionamento executivo", "Você abriu com o objetivo e ajudou o grupo a manter o foco nas decisões."], ["💬 Clareza na comunicação", "Mensagens objetivas e bem organizadas. Um resumo final reforçou os acordos."], ["👂 Escuta e pausas", "As perguntas abertas criaram espaço para diferentes perspectivas. Mantenha essa prática."], ["🎙️ Voz e linguagem corporal", "Observe o ritmo da fala, a entonação, pausas, non-words como “é...” e “hum...”, e postura durante a conversa."], ["🌱 Próximo passo", "Convide cada participante a compartilhar uma preocupação antes de fechar uma decisão."]]
+      },
+      {
+        title: "1:1 com liderança", date: "10 dez 2026", duration: "28 min", score: 76,
+        summary: "Você compartilhou seus desafios e abriu espaço para alinhamento.",
+        summaryNote: "Sua reflexão trouxe contexto; explicitar o apoio desejado pode deixar a conversa ainda mais produtiva.",
+        transcript: ["Queria compartilhar como avançamos nas prioridades desta semana.", "Tenho uma dúvida sobre como equilibrar as entregas e os próximos objetivos.", "Obrigada pelo retorno. Vou organizar esses pontos e volto com uma proposta."],
+        feedback: [["🧭 Posicionamento", "Você trouxe seus desafios à conversa. Compartilhar também o resultado que busca pode ajudar a orientar o alinhamento."], ["💬 Clareza", "Você explicou o contexto das prioridades. Uma síntese dos pontos principais pode facilitar a decisão."], ["👂 Escuta e pausas", "Deu espaço para receber novas perspectivas. Experimente confirmar os próximos passos em conjunto."], ["🎙️ Voz e linguagem corporal", "Observe como ritmo, entonação, pausas, non-words e postura ajudam a comunicar segurança."], ["🌱 Próximo passo", "Leve uma proposta de priorização para a próxima conversa e valide-a com sua liderança."]]
+      }
+    ];
+    let toastTimer;
+
+    function openDemo() {
+      document.getElementById("landing").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      window.scrollTo(0, 0);
+      showPage("dashboard");
+    }
+    function showLanding() {
+      document.getElementById("app").style.display = "none";
+      document.getElementById("landing").style.display = "block";
+      window.scrollTo(0, 0);
+    }
+    function showPage(name) {
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      const target = document.getElementById("page-" + name);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.page === name || (name === "detail" && item.dataset.page === "recordings")));
+      const labels = { dashboard: "Visão geral", recordings: "Gravações", profile: "Meu perfil", plans: "Planos", detail: "Detalhes da gravação" };
+      document.getElementById("breadcrumb-current").textContent = labels[name] || labels.dashboard;
+      renderAll();
+      window.scrollTo(0, 0);
+    }
+    function getPlan() { return plans.find(plan => plan.name === activePlan); }
+    function getCriteria() { return [...profiles[activeProfile].criteria.filter(criterion => enabledCriteria[activeProfile].has(criterion)), ...customCriteria[activeProfile]]; }
+    function renderCriteria(targetId) {
+      const container = document.getElementById(targetId);
+      const isEditor = targetId === "profile-criteria";
+      const suggested = profiles[activeProfile].criteria;
+      const criteria = isEditor ? [...suggested, ...customCriteria[activeProfile]] : getCriteria();
+      container.innerHTML = "";
+      if (!criteria.length) {
+        container.innerHTML = '<div class="empty-note">Selecione uma habilidade para acompanhar seu desenvolvimento.</div>';
+        return;
+      }
+      criteria.forEach(criterion => {
+        const row = document.createElement("div");
+        row.className = "criterion";
+        const main = document.createElement("span");
+        main.className = "criterion-main";
+        const isSuggested = suggested.includes(criterion);
+        if (isEditor && isSuggested) {
+          const toggle = document.createElement("input");
+          toggle.type = "checkbox";
+          toggle.checked = enabledCriteria[activeProfile].has(criterion);
+          toggle.setAttribute("aria-label", "Incluir " + criterion + " na avaliação");
+          toggle.onchange = () => {
+            if (toggle.checked) enabledCriteria[activeProfile].add(criterion);
+            else enabledCriteria[activeProfile].delete(criterion);
+            renderAll();
+          };
+          main.append(toggle);
+        } else {
+          main.innerHTML = '<span class="check"><svg class="icon" style="width:14px;height:14px"><use href="#i-check"/></svg></span>';
+        }
+        const text = document.createElement("span");
+        const title = document.createElement("strong");
+        title.textContent = criterion;
+        const note = document.createElement("small");
+        note.textContent = isSuggested ? "Critério sugerido para seu perfil" : "Critério personalizado";
+        text.append(title, note);
+        main.append(text);
+        row.append(main);
+        if (!isSuggested) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "text-link";
+          remove.textContent = "Remover";
+          remove.style.cssText = "border:0;background:none;font-size:10px";
+          remove.setAttribute("aria-label", "Remover " + criterion);
+          remove.onclick = () => { customCriteria[activeProfile] = customCriteria[activeProfile].filter(item => item !== criterion); renderAll(); };
+          row.append(remove);
+        }
+        container.append(row);
+      });
+    }
+    function renderProfiles() {
+      const container = document.getElementById("profile-cards");
+      container.innerHTML = "";
+      Object.entries(profiles).forEach(([name, data]) => {
+        const col = document.createElement("div");
+        col.className = "col-6";
+        const card = document.createElement("article");
+        card.className = "profile-card" + (activeProfile === name ? " selected" : "");
+        card.dataset.profile = name;
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-pressed", activeProfile === name ? "true" : "false");
+        card.innerHTML = `<span class="profile-letter" style="color:${data.color}">${data.letter}</span><h3>${name}${activeProfile === name ? ' <span class="pill">Selecionado</span>' : ""}</h3><p>${data.description}</p><strong class="small">Áreas que podem combinar</strong><div class="tag-list">${data.areas.map(area => `<span class="tag">${area}</span>`).join("")}</div>`;
+        card.onclick = () => { activeProfile = name; renderAll(); toast("Perfil atualizado para " + name + "."); };
+        card.onkeydown = event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); card.click(); } };
+        col.append(card);
+        container.append(col);
+      });
+      document.getElementById("criteria-profile-label").textContent = activeProfile;
+    }
+    function renderRecordings(targetId) {
+      const container = document.getElementById(targetId);
+      container.innerHTML = "";
+      recordings.forEach((recording, index) => {
+        const row = document.createElement("div");
+        row.className = "recording-row";
+        row.innerHTML = `<span class="recording-icon"><svg class="icon"><use href="#i-play"/></svg></span><span class="recording-meta"><strong></strong><small></small></span><span class="score"><strong>${recording.score}</strong><small>de 100</small></span><button type="button">Feedback</button>`;
+        row.querySelector(".recording-meta strong").textContent = recording.title;
+        row.querySelector(".recording-meta small").textContent = recording.date + " · " + recording.duration;
+        row.querySelector("button").onclick = () => openRecording(index);
+        container.append(row);
+      });
+    }
+    function renderPlans() {
+      const container = document.getElementById("plan-cards");
+      container.innerHTML = "";
+      plans.forEach((plan, index) => {
+        const col = document.createElement("div");
+        col.className = "col-4";
+        const card = document.createElement("article");
+        card.className = "plan-card" + (plan.name === "Plus" ? " recommended" : "");
+        card.dataset.plan = plan.name;
+        card.innerHTML = `${plan.name === "Plus" ? '<span class="recommended-label">Mais escolhido</span>' : ""}<h3>${plan.name}</h3><div class="muted small">${plan.title}</div><div class="plan-price">R$ ${plan.price}<small> / mês</small></div><div class="plan-sessions">${plan.sessions} sessões por mês</div><ul class="plan-features">${plan.features.map(feature => `<li>${feature}</li>`).join("")}</ul><button class="btn ${activePlan === plan.name ? "btn-quiet" : "btn-light"}" ${activePlan === plan.name ? "disabled" : ""}>${activePlan === plan.name ? "Seu plano atual" : index < plans.findIndex(item => item.name === activePlan) ? "Plano inferior" : "Experimentar " + plan.name}</button>`;
+        const button = card.querySelector("button");
+        button.disabled = plan.name === activePlan || index < plans.findIndex(item => item.name === activePlan);
+        if (!button.disabled) button.onclick = () => { activePlan = plan.name; usedSessions = Math.min(usedSessions, plan.sessions); renderAll(); toast("Demonstração atualizada para o plano " + plan.name + ". Nenhuma cobrança realizada."); };
+        col.append(card);
+        container.append(col);
+      });
+    }
+    function renderLandingPlans() {
+      const container = document.getElementById("landing-plans");
+      container.innerHTML = "";
+      plans.forEach(plan => {
+        const col = document.createElement("div");
+        col.className = "col-4";
+        const card = document.createElement("article");
+        card.className = "plan-card" + (plan.name === "Plus" ? " recommended" : "");
+        card.innerHTML = `${plan.name === "Plus" ? '<span class="recommended-label">Mais escolhido</span>' : ""}<h3>${plan.name}</h3><div class="muted small">${plan.title}</div><div class="plan-price">R$ ${plan.price}<small> / mês</small></div><div class="plan-sessions">${plan.sessions} sessões por mês</div><ul class="plan-features">${plan.features.map(feature => `<li>${feature}</li>`).join("")}</ul>`;
+        col.append(card);
+        container.append(col);
+      });
+    }
+    function renderAll() {
+      const plan = getPlan();
+      const analyzedRecordings = recordings.filter(recording => typeof recording.score === "number");
+      const average = analyzedRecordings.length
+        ? Math.round(analyzedRecordings.reduce((total, recording) => total + recording.score, 0) / analyzedRecordings.length)
+        : "—";
+      const percent = Math.min(100, usedSessions / plan.sessions * 100);
+      const focused = document.activeElement;
+      const focusId = focused && focused.id;
+      const focusProfile = focused && focused.dataset && focused.dataset.profile;
+      const focusWasPlan = focused && focused.closest && focused.closest("#plan-cards");
+      const focusLabel = focused && focused.getAttribute && focused.getAttribute("aria-label");
+      document.getElementById("top-profile-name").textContent = activeProfile;
+      document.getElementById("top-profile-dot").style.background = profiles[activeProfile].color;
+      document.getElementById("top-quota-text").textContent = activePlan + " · " + usedSessions + " / " + plan.sessions + " sessões";
+      document.getElementById("top-resource-text").textContent = plan.resource;
+      document.getElementById("profile-expectation").textContent = profiles[activeProfile].expectation;
+      document.getElementById("expectation-profile-name").textContent = activeProfile;
+      document.getElementById("welcome-profile").textContent = activeProfile;
+      document.getElementById("welcome-profile-copy").textContent = profiles[activeProfile].welcome;
+      document.getElementById("evolution-average").textContent = average;
+      document.getElementById("evolution-count").textContent = analyzedRecordings.length + (analyzedRecordings.length === 1 ? " reunião analisada" : " reuniões analisadas");
+      document.getElementById("focus-criterion").textContent = getCriteria()[0] || "Escolha um foco";
+      document.getElementById("used-count").textContent = usedSessions;
+      document.getElementById("limit-count").textContent = plan.sessions;
+      document.getElementById("side-plan-name").textContent = activePlan;
+      document.getElementById("side-resource").textContent = plan.resource;
+      document.getElementById("side-quota-text").textContent = usedSessions + " de " + plan.sessions + " sessões usadas";
+      document.getElementById("side-quota-bar").style.width = percent + "%";
+      document.getElementById("quota-foot").textContent = usedSessions >= plan.sessions ? "Limite mensal atingido" : "Renovam em 15 dias";
+      document.getElementById("current-plan-notice").textContent = activePlan;
+      document.getElementById("recording-plan-pill").textContent = activePlan + " · " + usedSessions + "/" + plan.sessions + " sessões";
+      document.getElementById("recording-count-label").textContent = recordings.length + " sessões neste mês";
+      renderCriteria("dashboard-criteria");
+      renderCriteria("profile-criteria");
+      renderProfiles();
+      renderRecordings("recent-recordings");
+      renderRecordings("all-recordings");
+      renderPlans();
+      renderLandingPlans();
+      document.getElementById("dashboard-criteria").querySelectorAll(".criterion button").forEach(button => button.remove());
+      const focusTarget = focusId ? document.getElementById(focusId)
+        : focusProfile ? document.querySelector(`[data-profile="${focusProfile}"]`)
+        : focusLabel ? [...document.querySelectorAll("[aria-label]")].find(element => element.getAttribute("aria-label") === focusLabel)
+        : focusWasPlan ? document.querySelector(`[data-plan="${activePlan}"] button`) : null;
+      if (focusTarget && focusTarget !== focused) focusTarget.focus();
+      else if (!focusTarget && focusLabel && focusLabel.startsWith("Remover ")) document.getElementById("criterion-input").focus();
+    }
+    function openRecording(index) {
+      const recording = recordings[index];
+      const hasAnalysis = typeof recording.score === "number";
+      document.getElementById("detail-title").textContent = recording.title;
+      document.getElementById("detail-date").textContent = recording.date + " · " + recording.duration;
+      document.getElementById("pending-analysis").style.display = hasAnalysis ? "none" : "flex";
+      document.getElementById("detail-analysis").style.display = hasAnalysis ? "block" : "none";
+      document.getElementById("detail-transcript").style.display = hasAnalysis ? "block" : "none";
+      document.getElementById("detail-feedback").style.display = hasAnalysis ? "block" : "none";
+      if (!hasAnalysis) {
+        showPage("detail");
+        return;
+      }
+      document.getElementById("detail-score").textContent = recording.score;
+      document.getElementById("detail-summary").textContent = recording.summary;
+      document.getElementById("detail-summary-note").textContent = recording.summaryNote;
+      const metrics = getCriteria().map(criterion => [criterion, profiles[activeProfile].scores[criterion] ?? 74]);
+      const extraMetrics = [
+        ["Postura e comunicação corporal", 77], ["Ritmo e pausas", 79],
+        ["Entonação vocal", 81], ["Non-words e vícios de linguagem", 72]
+      ].filter(([label]) => !metrics.some(([criterion]) => criterion === label));
+      metrics.push(...extraMetrics);
+      const target = document.getElementById("detail-metrics");
+      target.innerHTML = "";
+      metrics.forEach(([label, value]) => {
+        const metric = document.createElement("div");
+        metric.className = "metric";
+        const name = document.createElement("span");
+        name.textContent = label;
+        const bar = document.createElement("span");
+        bar.className = "bar";
+        const fill = document.createElement("i");
+        fill.style.width = value + "%";
+        fill.style.background = "var(--green)";
+        bar.append(fill);
+        const score = document.createElement("b");
+        score.textContent = value;
+        metric.append(name, bar, score);
+        target.append(metric);
+      });
+      const transcript = document.getElementById("transcript-lines");
+      transcript.innerHTML = "";
+      recording.transcript.forEach((line, index) => {
+        const entry = document.createElement("div");
+        entry.className = "transcript-line";
+        const timestamp = document.createElement("span");
+        timestamp.className = "timestamp";
+        timestamp.textContent = ["00:02", "08:34", "21:10"][index] || "00:00";
+        const text = document.createElement("p");
+        const speaker = document.createElement("strong");
+        speaker.textContent = "Marina: ";
+        text.append(speaker, document.createTextNode("“" + line + "”"));
+        entry.append(timestamp, text);
+        transcript.append(entry);
+      });
+      const feedback = document.getElementById("detail-feedback-items");
+      feedback.innerHTML = "";
+      recording.feedback.forEach(([heading, message]) => {
+        const item = document.createElement("div");
+        item.className = "feedback-item";
+        const title = document.createElement("strong");
+        title.textContent = heading;
+        const description = document.createElement("p");
+        description.textContent = message;
+        item.append(title, description);
+        feedback.append(item);
+      });
+      showPage("detail");
+    }
+    function toast(message) {
+      const element = document.getElementById("toast");
+      element.textContent = message;
+      element.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => element.classList.remove("show"), 3200);
+    }
+    document.getElementById("criterion-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const input = document.getElementById("criterion-input");
+      const value = input.value.trim();
+      if (!value) return;
+      const existingCriteria = [...profiles[activeProfile].criteria, ...customCriteria[activeProfile]];
+      if (existingCriteria.some(item => item.toLocaleLowerCase("pt-BR") === value.toLocaleLowerCase("pt-BR"))) {
+        toast("Esse critério já está na sua lista.");
+        return;
+      }
+      customCriteria[activeProfile].push(value);
+      input.value = "";
+      renderAll();
+      toast("Critério adicionado à sua jornada.");
+    });
+    document.getElementById("recording-file").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 500 * 1024 * 1024) {
+        toast("O arquivo excede o limite demonstrativo de 500 MB.");
+        event.target.value = "";
+        return;
+      }
+      const limit = getPlan().sessions;
+      if (usedSessions >= limit) {
+        toast("Você atingiu o limite do plano. Explore as opções de upgrade.");
+        showPage("plans");
+        event.target.value = "";
+        return;
+      }
+      const title = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") || "Nova gravação";
+      recordings.unshift({ title, date: "Agora mesmo", duration: "Aguardando análise", score: "—" });
+      usedSessions += 1;
+      renderAll();
+      toast("Arquivo adicionado à demonstração. A análise de IA não está ativa neste protótipo.");
+      event.target.value = "";
+      showPage("recordings");
+    });
+    renderAll();
+  </script>
+</body>
+</html>
