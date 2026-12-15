@@ -738,10 +738,17 @@
         const card = document.createElement("article");
         card.className = "plan-card" + (plan.name === "Plus" ? " recommended" : "");
         card.dataset.plan = plan.name;
-        card.innerHTML = `${plan.name === "Plus" ? '<span class="recommended-label">Mais escolhido</span>' : ""}<h3>${plan.name}</h3><div class="muted small">${plan.title}</div><div class="plan-price">R$ ${plan.price}<small> / mês</small></div><div class="plan-sessions">${plan.sessions} sessões por mês</div><ul class="plan-features">${plan.features.map(feature => `<li>${feature}</li>`).join("")}</ul><button class="btn ${activePlan === plan.name ? "btn-quiet" : "btn-light"}" ${activePlan === plan.name ? "disabled" : ""}>${activePlan === plan.name ? "Seu plano atual" : index < plans.findIndex(item => item.name === activePlan) ? "Plano inferior" : "Experimentar " + plan.name}</button>`;
+        card.innerHTML = `${plan.name === "Plus" ? '<span class="recommended-label">Mais escolhido</span>' : ""}<h3>${plan.name}</h3><div class="muted small">${plan.title}</div><div class="plan-price">R$ ${plan.price}<small> / mês</small></div><div class="plan-sessions">${plan.sessions} sessões por mês</div><ul class="plan-features">${plan.features.map(feature => `<li>${feature}</li>`).join("")}</ul><button class="btn ${activePlan === plan.name ? "btn-quiet" : "btn-light"}" ${activePlan === plan.name ? "disabled" : ""}>${activePlan === plan.name ? "Seu plano atual" : index < plans.findIndex(item => item.name === activePlan) ? "Simular redução" : "Experimentar " + plan.name}</button>`;
         const button = card.querySelector("button");
-        button.disabled = plan.name === activePlan || index < plans.findIndex(item => item.name === activePlan);
-        if (!button.disabled) button.onclick = () => { activePlan = plan.name; usedSessions = Math.min(usedSessions, plan.sessions); renderAll(); toast("Demonstração atualizada para o plano " + plan.name + ". Nenhuma cobrança realizada."); };
+        button.disabled = plan.name === activePlan;
+        if (!button.disabled) button.onclick = () => {
+          const isDowngrade = index < plans.findIndex(item => item.name === activePlan);
+          activePlan = plan.name;
+          renderAll();
+          toast(isDowngrade
+            ? "Redução simulada para " + plan.name + ". Os dados de uso foram mantidos para comparação."
+            : "Demonstração atualizada para o plano " + plan.name + ". Nenhuma cobrança realizada.");
+        };
         col.append(card);
         container.append(col);
       });
