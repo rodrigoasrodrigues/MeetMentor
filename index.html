@@ -216,6 +216,25 @@
     .upgrade-overlay strong { display: block; font-size: 12px; }
     .upgrade-overlay p { max-width: 260px; margin: 4px 0 9px; color: #718177; font-size: 11px; }
     .upgrade-overlay .btn { padding: 7px 10px; font-size: 10px; }
+    .radar-card { margin-bottom: 20px; }
+    .radar-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 360px); gap: 18px; align-items: center; }
+    .radar-chart { width: 100%; height: auto; overflow: visible; }
+    .radar-chart text { fill: #53665b; font-size: 13px; }
+    .radar-chart .radar-scale { fill: #85958a; font-size: 11px; }
+    .radar-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin: 0 0 12px; color: #53665b; font-size: 11px; }
+    .radar-legend span:before { content: ""; display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--series-color); }
+    .radar-table-wrap { max-height: 490px; overflow-y: auto; }
+    .radar-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+    .radar-table th, .radar-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+    .radar-table th:not(:first-child), .radar-table td:not(:first-child) { text-align: center; }
+    .radar-table input { width: 48px; padding: 5px 3px; border: 1px solid #c9dbce; border-radius: 6px; color: var(--ink); text-align: center; }
+    .insight-card-body li > .insight-entry { flex: 1; min-width: 0; }
+    .history-line .insight-entry { min-width: 0; width: 100%; }
+    .history-line .insight-entry > strong { float: right; margin-left: 8px; }
+    .material-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 5px; }
+    .material-link { position: relative; color: var(--green); font-size: 11px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .material-tooltip { position: absolute; z-index: 4; left: 0; bottom: calc(100% + 6px); width: 210px; padding: 8px 10px; border-radius: 8px; color: white; background: var(--green-dark); font-size: 10px; font-weight: 500; text-decoration: none; visibility: hidden; opacity: 0; pointer-events: none; }
+    .material-link:hover .material-tooltip, .material-link:focus .material-tooltip { visibility: visible; opacity: 1; }
 
     @media (max-width: 900px) {
       .hero { gap: 15px; }
@@ -228,6 +247,7 @@
       .plans-grid .col-4 { flex-basis: 50%; max-width: 50%; }
       .landing-section .plans-grid .col-4 { flex-basis: 50%; max-width: 50%; }
       .detail-layout { grid-template-columns: 1fr; }
+      .radar-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 680px) {
       .container { width: min(100% - 32px, 560px); }
@@ -393,6 +413,16 @@
             <div class="col-4"><div class="card stat-card"><div class="grid-stat"><div><div class="stat-label">Média de evolução</div><div class="stat-value"><span id="evolution-average">79</span><span style="font-size:14px">/100</span></div><div class="stat-foot" id="evolution-count">2 reuniões analisadas</div></div><span class="stat-icon"><svg class="icon"><use href="#i-chart"/></svg></span></div></div></div>
             <div class="col-4"><div class="card stat-card"><div class="grid-stat"><div><div class="stat-label">Foco atual</div><div class="stat-value" style="font-size:19px" id="focus-criterion">Comunicação objetiva</div><div class="stat-foot">Uma habilidade por vez</div></div><span class="stat-icon"><svg class="icon"><use href="#i-spark"/></svg></span></div></div></div>
           </div>
+          <div class="card card-pad radar-card">
+            <div class="section-title"><div><h2>Mapa de competências</h2><p>Compare as capacidades esperadas para seu perfil com avaliações demonstrativas. Ajuste sua autoavaliação de 0 a 10.</p></div></div>
+            <div class="radar-layout">
+              <div>
+                <div class="radar-legend"><span style="--series-color:#2f7958">Esperado</span><span style="--series-color:#4b88b4">Avaliado pelo sistema</span><span style="--series-color:#d9973e">Autoavaliação</span></div>
+                <svg id="skills-radar" class="radar-chart" viewBox="0 0 800 630" role="img" aria-labelledby="radar-title radar-description"><title id="radar-title">Radar de competências</title><desc id="radar-description">Comparação demonstrativa entre valores esperados, avaliados pelo sistema e informados pelo usuário. Os valores também estão disponíveis na tabela ao lado.</desc></svg>
+              </div>
+              <div class="radar-table-wrap"><table class="radar-table"><thead><tr><th scope="col">Competência</th><th scope="col">Esperado</th><th scope="col">Sistema</th><th scope="col">Você</th></tr></thead><tbody id="radar-values"></tbody></table></div>
+            </div>
+          </div>
           <div class="row">
             <div class="col-8">
               <div class="card card-pad">
@@ -469,6 +499,7 @@
               </div>
             </div>
           </div>
+          <div class="row insight-grid" id="detail-insights" aria-label="Desenvolvimento profissional"></div>
         </section>
       </main>
     </div>
@@ -548,6 +579,24 @@
         content: '<div class="history-line"><span>Conduzir alinhamentos estratégicos</span><strong>Em andamento</strong></div><div class="history-line"><span>Fortalecer comunicação executiva</span><strong>Meta trimestral</strong></div>'
       }
     ];
+    const radarSkills = [
+      { name: "Planejamento e organização", lines: ["Planejamento", "e organização"], system: 7, self: 6 },
+      { name: "Decisão e iniciativa", lines: ["Decisão e", "iniciativa"], system: 8, self: 7 },
+      { name: "Trabalho em Equipe", lines: ["Trabalho", "em Equipe"], system: 7, self: 8 },
+      { name: "Comunicação", lines: ["Comunicação"], system: 8, self: 7 },
+      { name: "Desenvolvimento Pessoal", lines: ["Desenvolvimento", "Pessoal"], system: 7, self: 8 },
+      { name: "Treinamento e pesquisa", lines: ["Treinamento", "e pesquisa"], system: 6, self: 7 },
+      { name: "Criatividade e Inovação", lines: ["Criatividade", "e Inovação"], system: 7, self: 6 },
+      { name: "Visão estratégica", lines: ["Visão", "estratégica"], system: 8, self: 7 },
+      { name: "Inteligência Emocional", lines: ["Inteligência", "Emocional"], system: 7, self: 8 },
+      { name: "Adaptabilidade", lines: ["Adaptabilidade"], system: 7, self: 7 }
+    ];
+    const radarExpectations = {
+      Executor: [8, 9, 7, 8, 7, 6, 8, 9, 7, 8],
+      Comunicador: [7, 7, 9, 9, 8, 7, 8, 7, 9, 8],
+      Planejador: [9, 7, 9, 8, 8, 8, 7, 8, 9, 7],
+      Analista: [9, 7, 7, 8, 8, 9, 8, 9, 7, 8]
+    };
     let activeProfile = "Executor";
     let activePlan = "Starter";
     let usedSessions = 2;
@@ -708,6 +757,116 @@
         container.append(col);
       });
     }
+    function renderRadarChart() {
+      const svg = document.getElementById("skills-radar");
+      const previous = svg.querySelector("g");
+      if (previous) previous.remove();
+      const ns = "http://www.w3.org/2000/svg";
+      const group = document.createElementNS(ns, "g");
+      const point = (index, value) => {
+        const angle = -Math.PI / 2 + index * 2 * Math.PI / radarSkills.length;
+        const distance = 190 * value / 10;
+        return [400 + Math.cos(angle) * distance, 310 + Math.sin(angle) * distance];
+      };
+      const add = (name, attributes, parent = group) => {
+        const element = document.createElementNS(ns, name);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        parent.append(element);
+        return element;
+      };
+      [2, 4, 6, 8, 10].forEach(value => {
+        add("polygon", { points: radarSkills.map((_, i) => point(i, value).join(",")).join(" "), fill: "none", stroke: "#dce9df", "stroke-width": "1" });
+        const scale = add("text", { x: 405, y: 310 - 19 * value, class: "radar-scale" });
+        scale.textContent = value;
+      });
+      radarSkills.forEach((skill, i) => {
+        const [x, y] = point(i, 10);
+        add("line", { x1: 400, y1: 310, x2: x, y2: y, stroke: "#dce9df" });
+        const [labelX, labelY] = point(i, 12.2);
+        const text = add("text", { x: labelX, y: labelY - (skill.lines.length - 1) * 7, "text-anchor": labelX < 380 ? "end" : labelX > 420 ? "start" : "middle" });
+        skill.lines.forEach((line, lineIndex) => {
+          const span = add("tspan", { x: labelX, dy: lineIndex ? 16 : 0 }, text);
+          span.textContent = line;
+        });
+      });
+      [
+        { values: radarExpectations[activeProfile], color: "#2f7958" },
+        { values: radarSkills.map(skill => skill.system), color: "#4b88b4" },
+        { values: radarSkills.map(skill => skill.self), color: "#d9973e" }
+      ].forEach(series => {
+        add("polygon", { points: series.values.map((value, i) => point(i, value).join(",")).join(" "), fill: series.color, "fill-opacity": ".12", stroke: series.color, "stroke-width": "3", "stroke-linejoin": "round" });
+        series.values.forEach((value, i) => {
+          const [cx, cy] = point(i, value);
+          add("circle", { cx, cy, r: 3.5, fill: series.color });
+        });
+      });
+      svg.append(group);
+    }
+    function renderRadar() {
+      const table = document.getElementById("radar-values");
+      table.innerHTML = "";
+      radarSkills.forEach((skill, i) => {
+        const row = document.createElement("tr");
+        const name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = skill.name;
+        const expected = document.createElement("td");
+        expected.textContent = radarExpectations[activeProfile][i];
+        const system = document.createElement("td");
+        system.textContent = skill.system;
+        const self = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = "10";
+        input.step = "1";
+        input.value = skill.self;
+        input.setAttribute("aria-label", "Autoavaliação: " + skill.name);
+        input.addEventListener("input", () => {
+          if (input.value !== "" && input.validity.valid) {
+            skill.self = Number(input.value);
+            renderRadarChart();
+          }
+        });
+        input.addEventListener("blur", () => {
+          if (input.value === "" || !input.validity.valid) input.value = skill.self;
+        });
+        self.append(input);
+        row.append(name, expected, system, self);
+        table.append(row);
+      });
+      renderRadarChart();
+    }
+    let materialTooltipCounter = 0;
+    function addMaterialLinks(body) {
+      body.querySelectorAll("li, .history-line").forEach(item => {
+        const entry = document.createElement("div");
+        entry.className = "insight-entry";
+        while (item.firstChild) entry.append(item.firstChild);
+        const subject = entry.textContent.trim();
+        const links = document.createElement("div");
+        links.className = "material-links";
+        ["Livro", "Vídeo aula"].forEach(kind => {
+          const link = document.createElement("a");
+          link.href = "#";
+          link.className = "material-link";
+          link.setAttribute("aria-label", kind + " sobre " + subject);
+          const tooltipId = "material-tooltip-" + ++materialTooltipCounter;
+          const tooltip = document.createElement("span");
+          tooltip.id = tooltipId;
+          tooltip.className = "material-tooltip";
+          tooltip.setAttribute("role", "tooltip");
+          tooltip.textContent = "Este material estará disponível na versão real do produto.";
+          link.setAttribute("aria-describedby", tooltipId);
+          link.title = tooltip.textContent;
+          link.append(document.createTextNode(kind), tooltip);
+          link.addEventListener("click", event => event.preventDefault());
+          links.append(link);
+        });
+        entry.append(links);
+        item.append(entry);
+      });
+    }
     function renderDevelopmentSections(containerId) {
       const container = document.getElementById(containerId);
       const activeRank = plans.findIndex(plan => plan.name === activePlan);
@@ -735,6 +894,11 @@
         const body = document.createElement("div");
         body.className = "insight-card-body" + (locked ? " locked-content" : "");
         body.innerHTML = section.content;
+        addMaterialLinks(body);
+        if (locked) {
+          body.inert = true;
+          body.setAttribute("aria-hidden", "true");
+        }
         card.append(heading, body);
         if (locked) {
           const overlay = document.createElement("div");
@@ -797,8 +961,10 @@
       renderRecordings("all-recordings");
       renderPlans();
       renderLandingPlans();
+      renderRadar();
       renderDevelopmentSections("overview-insights");
       renderDevelopmentSections("feed-insights");
+      renderDevelopmentSections("detail-insights");
       document.getElementById("dashboard-criteria").querySelectorAll(".criterion button").forEach(button => button.remove());
       const focusTarget = focusId ? document.getElementById(focusId)
         : focusProfile ? document.querySelector(`[data-profile="${focusProfile}"]`)
@@ -816,6 +982,7 @@
       document.getElementById("detail-analysis").style.display = hasAnalysis ? "block" : "none";
       document.getElementById("detail-transcript").style.display = hasAnalysis ? "block" : "none";
       document.getElementById("detail-feedback").style.display = hasAnalysis ? "block" : "none";
+      document.getElementById("detail-insights").style.display = hasAnalysis ? "flex" : "none";
       if (!hasAnalysis) {
         showPage("detail");
         return;
